@@ -1,0 +1,19 @@
+{
+  "name": "Đảo Tiếng Trung — Easy Steps to Chinese for Kids",
+  "short_name": "Đảo Tiếng Trung",
+  "description": "Lộ trình học tiếng Trung cho bé, 300 ngày, kèm luyện tập viết chữ Hán theo thứ tự nét.",
+  "id": "/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#FBF2E3",
+  "theme_color": "#D93A2B",
+  "lang": "vi",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
