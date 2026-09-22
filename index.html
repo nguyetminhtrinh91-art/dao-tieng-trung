@@ -314,6 +314,9 @@ button:focus-visible,.island:focus-visible,.lesson:focus-visible{outline:3px sol
 .tv-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
 .tv-quiz-msg{min-height:22px;font-size:.84rem;font-weight:800;color:var(--xanh);margin-top:8px;text-align:center;}
 @media(max-width:520px){.tv-panels{grid-template-columns:1fr;}}
+
+/* ===== V7: ghi nhớ · nghe · nói ===== */
+.memory-lab{margin-top:16px;background:#F2F6F4;border-radius:18px;padding:14px}.memory-lab h4{margin:0 0 6px}.memory-card{background:#fff;border:1px solid rgba(23,60,59,.1);border-radius:16px;padding:16px;text-align:center;min-height:150px;display:grid;place-items:center}.memory-han{font-size:2.2rem;font-weight:900}.memory-pinyin{color:var(--cam-dam);font-weight:850}.memory-vi{color:var(--ink-soft);margin-top:5px}.memory-actions,.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.memory-actions button,.dialog-actions button{border:1px solid rgba(23,60,59,.12);background:#fff;border-radius:999px;padding:9px 13px;font-weight:850;cursor:pointer}.memory-actions button.primary,.dialog-actions button.primary{background:var(--xanh);color:#fff}.dialogue-card{background:#FFF6EC;border-radius:16px;padding:14px;margin:10px 0}.dialogue-line{padding:8px 0}.dialogue-line+.dialogue-line{border-top:1px dashed rgba(74,44,26,.15)}.dialogue-role{display:inline-block;min-width:44px;font-weight:900;color:var(--cam-dam)}.pause-note{font-size:.8rem;color:var(--ink-soft);margin-top:7px}.shadow-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.shadow-steps span{background:#fff;border-radius:12px;padding:8px;font-size:.78rem;font-weight:800;text-align:center}@media(max-width:520px){.shadow-steps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1277,6 +1280,16 @@ function moChuDe(id){
   });
   toi('topic');
 }
+function renderMemoryLab(vocab){
+  if(!vocab||!vocab.length)return '';
+  return '<div class="memory-lab" data-memory-lab><h4>🧠 Thẻ nhớ chủ động</h4><p style="margin:0 0 10px;color:var(--ink-soft);font-size:.9rem">Nhìn chữ → tự đọc và đoán nghĩa → mới lật thẻ. Nói thành tiếng giúp tạo thêm một đường ghi nhớ.</p><div class="memory-card" id="memoryCard"></div><div class="memory-actions"><button id="memPrev">←</button><button id="memHear">🔊 Nghe</button><button class="primary" id="memFlip">Lật thẻ</button><button id="memNext">→</button></div><div class="pause-note" id="memCount"></div></div>';
+}
+function khoiTaoMemoryLab(vocab){
+  if(!document.querySelector('[data-memory-lab]')||!vocab||!vocab.length)return;
+  let i=0,lat=false;
+  function ve(){const w=vocab[i];$('#memoryCard').innerHTML='<div><div class="memory-han">'+esc(w.en)+'</div>'+(lat?'<div class="memory-pinyin">'+esc(w.pinyin||'')+'</div><div class="memory-vi">'+esc(w.vi||'')+(w.hv?' · HV: '+esc(w.hv):'')+'</div>':'<div class="memory-vi">Tự đọc và đoán nghĩa trước khi lật</div>')+'</div>';$('#memCount').textContent='Thẻ '+(i+1)+'/'+vocab.length;$('#memFlip').textContent=lat?'Che đáp án':'Lật thẻ';}
+  $('#memFlip').onclick=function(){lat=!lat;ve();}; $('#memHear').onclick=function(){noiTiengAnh(vocab[i].en);}; $('#memPrev').onclick=function(){i=(i-1+vocab.length)%vocab.length;lat=false;ve();}; $('#memNext').onclick=function(){i=(i+1)%vocab.length;lat=false;ve();}; ve();
+}
 function renderVocabTheory(b){
   const words=b.vocab.map(function(w){return '<div class="w"><span class="word-main"><b class="wg-han">'+esc(w.en)+'</b><span class="wg-pinyin">'+esc(w.pinyin)+'</span>— '+esc(w.vi)+(w.hv?'<span class="wg-hv">HV: '+esc(w.hv)+'</span>':'')+'</span><button class="speak-btn" data-say="'+encodeURIComponent(w.en)+'" aria-label="Nghe chữ '+esc(w.pinyin)+'">🔊</button></div>';}).join('');
   const laGiaiMa=!!b.laGiaiMa;
@@ -1290,16 +1303,18 @@ function renderVocabTheory(b){
     (b.ghiChu?'<div class="meo"><b>🧩 Kiến thức câu:</b> '+esc(b.ghiChu)+'</div>':'')+
     (b.nhiemVu?'<div class="challenge-box"><b>⏱️ Nhiệm vụ 10–15 phút:</b> '+esc(b.nhiemVu)+'</div>':'')+
     '<div class="meo"><b>💡 Gợi ý đa giác quan:</b> Lấy ngón tay "viết" chữ lên không khí hoặc lên lòng bàn tay trong lúc đọc to — tay nhớ giúp mắt. Ô vàng [HV] là âm Hán-Việt: đọc lên là móc được vào từ tiếng Việt con đã biết.</div>'+
+    renderMemoryLab(b.vocab)+
     '<div class="source-note">Nguồn lộ trình: '+esc(b.nguon||'Easy Steps to Chinese for Kids · Quyển 1a–4b')+'. Nội dung được chia nhỏ để học mỗi ngày.</div>'+
     '<button class="btn-start" id="btnBatDau">✏️ Luyện tập ngay ('+b.soCau+' câu)</button></div>';
 }
 function renderHoiThoaiTheory(b){
-  const rows=b.hoiThoaiMau.map(function(d){return '<div class="w"><span class="word-main"><b>Hỏi:</b> '+esc(d.cau)+' <span class="wg-pinyin">'+esc(d.pinyin)+'</span><br><b>Đáp:</b> '+esc(d.dung)+' <span class="wg-pinyin">'+esc(d.dungPinyin)+'</span><br><small style="color:var(--ink-soft)">'+esc(d.viC)+' → '+esc(d.viD)+'</small></span><button class="speak-btn" data-say="'+encodeURIComponent(d.cau+'。'+d.dung)+'" aria-label="Nghe hội thoại mẫu">🔊</button></div>';}).join('');
+  const rows=b.hoiThoaiMau.map(function(d,i){return '<div class="dialogue-card"><div class="dialogue-line"><span class="dialogue-role">Hỏi</span><b>'+esc(d.cau)+'</b><span class="wg-pinyin">'+esc(d.pinyin)+'</span><small style="display:block;color:var(--ink-soft);margin-left:48px">'+esc(d.viC)+'</small></div><div class="dialogue-line"><span class="dialogue-role">Đáp</span><b>'+esc(d.dung)+'</b><span class="wg-pinyin">'+esc(d.dungPinyin)+'</span><small style="display:block;color:var(--ink-soft);margin-left:48px">'+esc(d.viD)+'</small></div><div class="dialog-actions"><button class="speak-btn" data-say="'+encodeURIComponent(d.cau)+'">🔊 Nghe câu hỏi</button><button class="speak-btn" data-say="'+encodeURIComponent(d.dung)+'">🔊 Nghe câu đáp</button><button class="dialog-play primary" data-q="'+encodeURIComponent(d.cau)+'" data-a="'+encodeURIComponent(d.dung)+'" data-rate="0.78">▶ ×1</button><button class="dialog-play" data-q="'+encodeURIComponent(d.cau)+'" data-a="'+encodeURIComponent(d.dung)+'" data-rate="0.62">×0.75</button><button class="dialog-play" data-q="'+encodeURIComponent(d.cau)+'" data-a="'+encodeURIComponent(d.dung)+'" data-rate="0.48">×0.5</button></div><div class="pause-note">Sau câu hỏi hệ thống nghỉ khoảng 1,4 giây để con tự nghĩ câu trả lời, rồi mới phát câu đáp.</div></div>';}).join('');
   return '<div class="learning-path"><span>1 · Nghe mẫu</span><span class="active">2 · Đổi vai</span><span>3 · Tự đáp</span></div>'+
     '<div class="theory"><h3>💬 Hội thoại mẫu</h3>'+
-    '<p>Bấm nghe, nhại theo cả thanh điệu (lên xuống giọng), rồi đổi vai với bố mẹ. Sau cùng hãy thay một chi tiết bằng thông tin thật của con.</p>'+
-    '<div class="wordgrid" style="grid-template-columns:1fr;">'+rows+'</div>'+
-    '<div class="meo"><b>💡 Gợi ý giảm dần:</b> Lần 1 đọc cùng con; lần 2 chỉ nhắc chữ đầu; lần 3 để con tự trả lời. Đây là "làm mẫu → cùng làm → tự làm".</div>'+
+    '<p>Nghe từng lượt nói rõ ràng, có khoảng nghỉ giữa câu hỏi và câu trả lời. Con thử trả lời trong khoảng nghỉ trước khi nghe mẫu.</p>'+
+    '<div>'+rows+'</div>'+
+    '<div class="shadow-steps"><span>1 · Nghe không nhìn chữ</span><span>2 · Nhại lại từng câu</span><span>3 · Đổi thông tin thật của con</span></div>'+
+    '<div class="meo"><b>💡 Gợi ý giảm dần:</b> Lần 1 nghe và nhìn chữ; lần 2 chỉ nhìn pinyin; lần 3 che mẫu để con tự trả lời. Từ/câu chưa chắc sẽ được gặp lại trong lịch ôn.</div>'+
     '<div class="source-note">Mẫu hỏi–đáp bám các bài hội thoại trong Easy Steps to Chinese for Kids.</div>'+
     '<button class="btn-start" id="btnBatDau">✏️ Luyện tập ngay ('+b.soCau+' câu)</button></div>';
 }
@@ -1593,6 +1608,7 @@ function moBai(b){
   else { html='<div class="theory">'+(b.lyThuyetRieng||'')+
     '<button class="btn-start" id="btnBatDau">✏️ Luyện tập ngay ('+b.soCau+' câu)</button></div>'; }
   $('#theoryView').innerHTML=html;
+  if(b.vocab)khoiTaoMemoryLab(b.vocab);
   $('#btnBatDau').addEventListener('click',function(){batDauQuiz(false);});
   $('#tapVietView').innerHTML=renderTapViet(b);
   chonTab('lyThuyet');
@@ -1627,6 +1643,14 @@ function noiTiengAnh(text){
   if(giong){u.voice=giong;}
   else if(__dsGiong.length&&!__daBaoThieuGiong){__daBaoThieuGiong=true;toast('Thiết bị chưa có giọng tiếng Trung — vào cài đặt giọng nói của máy tải thêm để nghe chuẩn nhất nhé.');}
   window.speechSynthesis.speak(u);
+}
+function noiHoiThoaiCoNghi(cauHoi,cauDap,rate){
+  if(!('speechSynthesis' in window)){toast('Thiết bị này chưa hỗ trợ đọc thành tiếng.');return;}
+  try{window.speechSynthesis.cancel();window.speechSynthesis.resume();}catch(e){}
+  function utter(text,rate){const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=rate||.68;u.pitch=1;const v=__chonGiongTrung();if(v)u.voice=v;return u;}
+  rate=Number(rate)||.68; const q=utter(cauHoi,rate),a=utter(cauDap,rate);
+  q.onend=function(){setTimeout(function(){window.speechSynthesis.speak(a);},1400);};
+  window.speechSynthesis.speak(q);
 }
 let mediaRecorder=null, amThanhChunks=[], amThanhUrl=null;
 function khoiTaoGhiAm(){
@@ -1899,6 +1923,7 @@ document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.remove('active');});btn.classList.add('active');apDungBoLoc(btn.dataset.level);
   });});
   document.addEventListener('click',function(e){
+    const dlg=e.target.closest&&e.target.closest('.dialog-play');if(dlg){noiHoiThoaiCoNghi(decodeURIComponent(dlg.dataset.q||''),decodeURIComponent(dlg.dataset.a||''),dlg.dataset.rate);return;}
     const btn=e.target.closest&&e.target.closest('.speak-btn');if(btn){noiTiengAnh(decodeURIComponent(btn.dataset.say||''));return;}
     const chip=e.target.closest&&e.target.closest('.tv-chip');if(chip){moTapVietChar(chip.dataset.tvChar);return;}
   });

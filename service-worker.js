@@ -4,8 +4,8 @@
      stale-while-revalidate: có mạng thì luôn lấy bản mới nhất, mất mạng thì
      dùng lại chữ đã từng tải trước đó nếu có.
 */
-const SHELL_CACHE = 'dao-tieng-trung-shell-v1';
-const CDN_CACHE = 'dao-tieng-trung-cdn-v1';
+const SHELL_CACHE = 'dao-tieng-trung-shell-v2';
+const CDN_CACHE = 'dao-tieng-trung-cdn-v2';
 const APP_SHELL = [
   './',
   './index.html',
